@@ -3,13 +3,19 @@
 # uruchomienie: python3 src/main.py
 
 import os
+import sys
 import tkinter as tk
 
 from gui import MainWindow
 from models import ModpackManager
 
-# folder data obok folderu src, tam jest plik database.db
-DATA_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data")
+# gdzie trzymamy plik database.db
+if getattr(sys, "frozen", False):
+    # aplikacja spakowana przez PyInstaller (LAB 8), dane w folderze uzytkownika
+    DATA_DIR = os.path.join(os.path.expanduser("~"), "Library", "Application Support", "AI B2B SaaS Launcher")
+else:
+    # uruchomienie z kodu, folder data obok folderu src
+    DATA_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data")
 
  
 def main() -> None:

@@ -25,6 +25,8 @@ python3.13 src/main.py
 
 Старое меню в терминале (LAB 6): `python3 src/console_menu.py`.
 
+Собрать приложение (LAB 8): `./build.sh`. Получится `Prototype_v0.1/AI B2B SaaS Launcher.app` и `Prototype_v0.1.zip`.
+
 Данные хранятся в `data/database.db` (SQLite, LAB 6). Начать с пустой базы: `rm -f data/database.db`.
 
 ## О проекте
@@ -51,6 +53,8 @@ Technologie obiektowe - Projekt/
     src/main.py                запуск: менеджер + база + окно
     src/console_menu.py        старое меню в терминале (LAB 6)
     src/gui/main_window.py     окно, класс MainWindow (LAB 7)
+    build.sh                   сборка Prototype v0.1 (LAB 8)
+    prototype/README.md        README для пользователя, идёт в пакет
     src/models/                классы из диаграммы
     data/database.db           база SQLite (создаётся сама, не в git)
     notatki/                   эти заметки
@@ -104,6 +108,7 @@ Technologie obiektowe - Projekt/
 | LAB 5 | проверки, ошибки, наследование | [LAB5.md](LAB5.md) |
 | LAB 6 | модель данных и SQLite | [LAB6.md](LAB6.md) |
 | LAB 7 | первое окно (Tkinter) | [LAB7.md](LAB7.md) |
+| LAB 8 | Prototype v0.1, сборка `.app` (PyInstaller) | [LAB8.md](LAB8.md) |
 
 ## Git
 
