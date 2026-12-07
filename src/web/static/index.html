@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="launcher-token" content="{{TOKEN}}">
+  <title>AI B2B SaaS Launcher</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar" aria-label="Modpacki">
+      <div class="brand">
+        <svg class="brand-mark" viewBox="0 0 8 8" aria-hidden="true" shape-rendering="crispEdges">
+          <rect width="8" height="8" fill="#3b4048"/>
+          <rect x="1" y="1" width="2" height="2" fill="#dccb9f"/>
+          <rect x="5" y="1" width="2" height="2" fill="#7d9cc4"/>
+          <rect x="1" y="5" width="2" height="2" fill="#e98a45"/>
+          <rect x="5" y="5" width="2" height="2" fill="#b48ae6"/>
+          <rect x="3" y="3" width="2" height="2" fill="#ece6d8"/>
+        </svg>
+        <div>
+          <div class="brand-name">AI B2B SaaS Launcher</div>
+          <div class="brand-sub">Modpacki do Minecrafta</div>
+        </div>
+      </div>
+
+      <div class="sidebar-actions">
+        <button class="btn btn-primary btn-block" data-action="open-create">Nowy modpack</button>
+        <button class="btn btn-ghost btn-block" data-action="import">Importuj z pliku</button>
+        <input type="file" id="import-input" accept=".json,application/json" hidden>
+      </div>
+
+      <nav class="pack-list" id="pack-list" aria-label="Lista modpacków"></nav>
+
+      <div class="db-info" id="db-info"></div>
+    </aside>
+
+    <main class="main" id="main" tabindex="-1"></main>
+  </div>
+
+  <!-- panel dodawania moda -->
+  <div class="drawer-backdrop" id="drawer-backdrop" hidden></div>
+  <section class="drawer" id="drawer" aria-labelledby="drawer-title" hidden>
+    <header class="drawer-head">
+      <div>
+        <h2 class="drawer-title" id="drawer-title">Dodaj mod</h2>
+        <p class="drawer-sub" id="drawer-sub"></p>
+      </div>
+      <button class="icon-btn" data-action="close-drawer" aria-label="Zamknij">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg>
+      </button>
+    </header>
+    <div class="tabs" role="tablist">
+      <button class="tab" role="tab" id="tab-catalog" aria-selected="true" data-tab="catalog">Z katalogu</button>
+      <button class="tab" role="tab" id="tab-custom" aria-selected="false" data-tab="custom">Własny mod</button>
+    </div>
+
+    <div class="tab-panel" id="panel-catalog" role="tabpanel" aria-labelledby="tab-catalog">
+      <label class="search">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5L14 14"/></svg>
+        <input type="search" id="catalog-search" placeholder="Szukaj w Modrinth" autocomplete="off">
+      </label>
+      <p class="catalog-caption" id="catalog-caption"></p>
+      <div class="catalog" id="catalog" aria-live="polite"></div>
+    </div>
+
+    <form class="tab-panel form" id="panel-custom" role="tabpanel" aria-labelledby="tab-custom" hidden novalidate>
+      <div class="field">
+        <label for="mod-id">Id moda</label>
+        <input id="mod-id" name="mod_id" placeholder="np. sodium" autocomplete="off">
+      </div>
+      <div class="field">
+        <label for="mod-name">Nazwa</label>
+        <input id="mod-name" name="name" placeholder="np. Sodium" autocomplete="off">
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label for="mod-version">Wersja moda</label>
+          <input id="mod-version" name="version" placeholder="np. 0.5.13" autocomplete="off">
+        </div>
+        <div class="field">
+          <label for="mod-game-version">Wersja gry</label>
+          <input id="mod-game-version" name="game_version" autocomplete="off">
+        </div>
+      </div>
+      <div class="field">
+        <label for="mod-loader">Loader</label>
+        <select id="mod-loader" name="loader"></select>
+      </div>
+      <div class="field">
+        <label for="mod-conflicts">Koliduje z</label>
+        <input id="mod-conflicts" name="incompatible_with" placeholder="id modów po przecinku, np. sodium" autocomplete="off">
+      </div>
+      <div class="form-error" id="custom-error" role="alert" hidden></div>
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary">Dodaj mod</button>
+      </div>
+    </form>
+  </section>
+
+  <!-- okno tworzenia modpacka -->
+  <dialog class="dialog" id="create-dialog" aria-labelledby="create-title">
+    <form method="dialog" class="form" id="create-form" novalidate>
+      <div class="create-head">
+        <div class="create-preview" id="create-preview" aria-hidden="true"></div>
+        <div>
+          <h2 class="dialog-title" id="create-title">Nowy modpack</h2>
+          <p class="dialog-sub">Zestaw modów dla jednej wersji gry i jednego loadera.</p>
+        </div>
+      </div>
+      <div class="field">
+        <label for="pack-name">Nazwa</label>
+        <input id="pack-name" name="name" placeholder="np. Survival z ekipą" maxlength="80" autocomplete="off">
+      </div>
+      <div class="field">
+        <label for="pack-version">Wersja gry</label>
+        <input id="pack-version" name="game_version" list="game-versions" autocomplete="off">
+        <datalist id="game-versions"></datalist>
+      </div>
+      <fieldset class="field">
+        <legend>Loader</legend>
+        <div class="loader-picker" id="loader-picker"></div>
+      </fieldset>
+      <div class="form-error" id="create-error" role="alert" hidden></div>
+      <div class="form-actions">
+        <button type="button" class="btn btn-ghost" data-action="close-create">Anuluj</button>
+        <button type="submit" class="btn btn-primary" value="create">Utwórz modpack</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- potwierdzenie usuniecia modpacka -->
+  <dialog class="dialog dialog-narrow" id="delete-dialog" aria-labelledby="delete-title">
+    <form method="dialog" class="form" id="delete-form">
+      <h2 class="dialog-title" id="delete-title"></h2>
+      <p class="dialog-sub" id="delete-text"></p>
+      <div class="form-actions">
+        <button type="button" class="btn btn-ghost" data-action="close-delete">Anuluj</button>
+        <button type="submit" class="btn btn-danger" value="delete">Usuń modpack</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- import: nazwa zajeta (UC09 scenariusz 5a) -->
+  <dialog class="dialog dialog-narrow" id="duplicate-dialog" aria-labelledby="duplicate-title">
+    <form method="dialog" class="form">
+      <h2 class="dialog-title" id="duplicate-title">Taki modpack już jest</h2>
+      <p class="dialog-sub" id="duplicate-text"></p>
+      <div class="form-actions">
+        <button type="button" class="btn btn-ghost" data-action="close-duplicate">Anuluj</button>
+        <button type="button" class="btn btn-ghost" data-action="import-overwrite">Nadpisz</button>
+        <button type="button" class="btn btn-primary" data-action="import-copy">Zapisz jako kopię</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- przywracanie kopii zapasowej -->
+  <dialog class="dialog dialog-narrow" id="restore-dialog" aria-labelledby="restore-title">
+    <form method="dialog" class="form" id="restore-form">
+      <h2 class="dialog-title" id="restore-title">Przywrócić kopię?</h2>
+      <p class="dialog-sub" id="restore-text"></p>
+      <div class="form-actions">
+        <button type="button" class="btn btn-ghost" data-action="close-restore">Anuluj</button>
+        <button type="submit" class="btn btn-primary">Przywróć kopię</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- menu "Wiecej" przy modpacku -->
+  <div class="menu" id="pack-menu" role="menu" hidden>
+    <button class="menu-item" role="menuitem" data-action="export">Eksportuj do pliku</button>
+    <button class="menu-item" role="menuitem" data-action="backup">Utwórz kopię zapasową</button>
+    <button class="menu-item" role="menuitem" data-action="open-folder">Otwórz folder z modami</button>
+    <hr class="menu-sep">
+    <button class="menu-item menu-danger" role="menuitem" data-action="open-delete">Usuń modpack</button>
+  </div>
+
+  <div class="toasts" id="toasts" aria-live="polite"></div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

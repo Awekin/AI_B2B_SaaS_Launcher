@@ -31,3 +31,8 @@ class IncompatibleModError(LauncherError):
 class ModConflictError(LauncherError):
     # mod koliduje z innym modem, ktory juz jest w modpacku
     pass
+
+
+class RepositoryError(LauncherError):
+    # nie da sie pobrac danych z repozytorium modow (Modrinth): brak internetu, brak moda, zly plik
+    pass

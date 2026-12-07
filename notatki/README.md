@@ -25,9 +25,14 @@ python3.13 src/main.py
 
 Старое меню в терминале (LAB 6): `python3 src/console_menu.py`.
 
+Новый интерфейс на HTML/CSS (Tkinter не нужен): `python3 src/app.py` — откроется в браузере. В отдельном окне приложения: `.venv/bin/python src/app.py` (в `.venv` установлен `pywebview`). Логика и база те же, что у окна Tkinter.
+
+Собрать приложение с новым интерфейсом: `./build.sh web`. Получится `Prototype_v0.2/AI B2B SaaS Launcher.app` и `Prototype_v0.2.zip`.
+
 Собрать приложение (LAB 8): `./build.sh`. Получится `Prototype_v0.1/AI B2B SaaS Launcher.app` и `Prototype_v0.1.zip`.
 
 Данные хранятся в `data/database.db` (SQLite, LAB 6). Начать с пустой базы: `rm -f data/database.db`.
+Рядом лежат скачанные файлы модов (`data/instances/<id модпака>/mods/`, выключенный мод — с окончанием `.disabled`), резервные копии (`data/backups/<id модпака>/*.json`) и импортированные из браузера файлы (`data/imports/`).
 
 ## О проекте
 
@@ -53,7 +58,16 @@ Technologie obiektowe - Projekt/
     src/main.py                запуск: менеджер + база + окно
     src/console_menu.py        старое меню в терминале (LAB 6)
     src/gui/main_window.py     окно, класс MainWindow (LAB 7)
-    build.sh                   сборка Prototype v0.1 (LAB 8)
+    src/app.py                 запуск с веб-интерфейсом (окно pywebview или браузер)
+    src/web/api.py             класс WebApi: веб-интерфейс → ModpackManager, как MainWindow
+    src/web/server.py          HTTP-сервер из стандартной библиотеки, только 127.0.0.1
+    src/web/catalog.py         пример каталога модов, когда нет связи с Modrinth
+    src/models/mod_repository.py   ModRepository: Modrinth API (поиск, версии, скачивание)
+    src/models/mod_resolver.py     ModResolver: зависимости и конфликты модпака
+    src/models/modpack_file.py     формат файла модпака (JSON) для экспорта, импорта и копий
+    src/web/static/            сам интерфейс: index.html, style.css, app.js
+    build.sh                   сборка: Prototype v0.1 (LAB 8), `./build.sh web` — v0.2
+    prototype/README_v0.2.md   README для пакета v0.2
     prototype/README.md        README для пользователя, идёт в пакет
     src/models/                классы из диаграммы
     data/database.db           база SQLite (создаётся сама, не в git)
@@ -69,13 +83,14 @@ Technologie obiektowe - Projekt/
 |---|---|---|
 | `Mod` | один мод | готов |
 | `Modpack` | набор модов для одной версии игры и загрузчика | готов |
-| `ModpackManager` | хранит, создаёт и удаляет модпаки, save/load | частично (нет импорта/экспорта и копий) |
+| `ModpackManager` | хранит, создаёт и удаляет модпаки, save/load, импорт/экспорт, резервные копии, установка модов с зависимостями | готов (кроме запуска игры) |
 | `Database` | запись и чтение модпаков в SQLite | готов (LAB 6) |
 | `MainWindow` | главное окно: форма, кнопки, таблица | первая версия (LAB 7) |
-| `ModRepository` | поиск и скачивание модов из Modrinth | позже (есть в архиве) |
-| `ModResolver` | зависимости и конфликты | позже (есть в архиве) |
+| `WebApi` | веб-интерфейс: модпаки, моды, каталог, вкл/выкл, удаление (UC01–UC06) | готов (Prototype v0.2) |
+| `ModRepository` | поиск модов в Modrinth, версия под игру и загрузчик, скачивание файлов | готов (`models/mod_repository.py`) |
+| `ModResolver` | зависимости (UC07) и конфликты во всём модпаке (UC03) | готов (`models/mod_resolver.py`) |
 | `GameLauncher` | вход Microsoft и запуск игры | позже |
-| ошибки в `exceptions.py` | свои исключения, все от `LauncherError` | готовы (LAB 5) |
+| ошибки в `exceptions.py` | свои исключения, все от `LauncherError`; новая `RepositoryError` — нет связи с Modrinth | готовы (LAB 5) |
 
 ## Варианты использования (диаграмма v2)
 
@@ -89,14 +104,14 @@ Technologie obiektowe - Projekt/
 | UC04 | Dodaj mod do modpacka | ✔ `Modpack.add_mod` |
 | UC05 | Usuń mod z modpacka | ✔ `Modpack.remove_mod` |
 | UC06 | Włącz / wyłącz mod | ✔ `Modpack.toggle_mod` |
-| UC07 | Pobierz brakujące mody (zależności) | позже (нужен Modrinth) |
-| UC08 | Wyszukaj mod w katalogu | позже (нужен Modrinth) |
-| UC09 | Importuj modpack z pliku | позже |
-| UC10 | Eksportuj modpack do pliku | позже |
-| UC11 | Utwórz kopię zapasową modpacka | позже |
-| UC12 | Przywróć modpack z kopii | позже |
-| UC13 | Zaloguj się kontem Microsoft | позже |
-| UC14 | Uruchom grę z modpackiem | позже |
+| UC07 | Pobierz brakujące mody (zależności) | ✔ `ModResolver.resolve_dependencies`, `ModpackManager.install_mod` |
+| UC08 | Wyszukaj mod w katalogu | ✔ `ModRepository.search` (Modrinth, без интернета — пример каталога) |
+| UC09 | Importuj modpack z pliku | ✔ `ModpackManager.import_modpack` |
+| UC10 | Eksportuj modpack do pliku | ✔ `ModpackManager.export_modpack` |
+| UC11 | Utwórz kopię zapasową modpacka | ✔ `ModpackManager.create_backup` |
+| UC12 | Przywróć modpack z kopii | ✔ `ModpackManager.restore_backup` |
+| UC13 | Zaloguj się kontem Microsoft | позже: нужна регистрация приложения в Azure и одобрение Mojang |
+| UC14 | Uruchom grę z modpackiem | позже (нужен UC13); проверка перед запуском уже есть — панель «Gotowość do gry» |
 
 ## Лабы
 

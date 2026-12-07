@@ -6,10 +6,13 @@ from .exceptions import (
     LauncherError,
     ModConflictError,
     NotFoundError,
+    RepositoryError,
     ValidationError,
 )
 from .database import Database
 from .mod import Mod
+from .mod_repository import ModRepository
+from .mod_resolver import ModResolver
 from .modpack import Modpack
 from .modpack_manager import ModpackManager
 
@@ -18,10 +21,13 @@ __all__ = [
     "Modpack",
     "ModpackManager",
     "Database",
+    "ModRepository",
+    "ModResolver",
     "LauncherError",
     "ValidationError",
     "DuplicateError",
     "NotFoundError",
     "IncompatibleModError",
     "ModConflictError",
+    "RepositoryError",
 ]

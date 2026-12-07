@@ -5,3 +5,11 @@ __pycache__/
 .idea/
 .vscode/
 /.files/
+/data/
+build/
+dist/
+*.spec
+/Prototype_v0.1/
+/Prototype_v0.1.zip
+/Prototype_v0.2/
+/Prototype_v0.2.zip
